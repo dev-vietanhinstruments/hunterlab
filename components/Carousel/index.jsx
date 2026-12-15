@@ -62,7 +62,7 @@ export default function BannersCarousel({ images }) {
 	)
 }
 
-export function PartnersCarousel({ images }) {
+export function PartnersCarousel({ partners }) {
 	const settings = {
 		// dots: true,
 		infinite: true,
@@ -104,19 +104,28 @@ export function PartnersCarousel({ images }) {
 	return (
 		<div className='w-full h-full justify-center items-center'>
 			<Slider {...settings}>
-				{images.map((image, index) => (
-					<div
-						key={index}
-						className='relative h-[100px] sm:h-[120px] lg:h-[140px] focus:outline-none'>
+				{partners.map((partner, index) => {
+					const logo = (
 						<Image
 							fill
-							src={image}
-							alt={`Partner ${index + 1}`}
+							src={partner.logo}
+							alt={partner.name}
 							sizes='30vw, 30vw'
 							className='h-full w-auto object-contain'
 						/>
-					</div>
-				))}
+					)
+					return (
+						<div
+							key={index}
+							className='relative h-[100px] sm:h-[120px] lg:h-[140px] focus:outline-none'>
+							{partner.link ? (
+								<a href={partner.link} target='_blank' rel='noopener noreferrer' aria-label={partner.name}>{logo}</a>
+							) : (
+								logo
+							)}
+						</div>
+					)
+				})}
 			</Slider>
 		</div>
 	)
