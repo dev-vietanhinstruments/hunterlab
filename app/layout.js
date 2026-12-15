@@ -6,6 +6,7 @@ import { FloatingButton } from './../components/Button/index';
 import Image from "next/image";
 import { Analytics } from "@vercel/analytics/react"
 import HideOnAdmin from "@/components/HideOnAdmin";
+import { getSettings, telHref, zaloHref } from "@/lib/settings";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -18,28 +19,33 @@ export const metadata = {
   description: "HunterLab tự tin là nhà sản xuất hàng đầu trong trong việc sản xuất và cung cấp các thiết bị đo màu. Tìm hiểu thêm về các giải pháp của HunterLab và nhận hỗ trợ tư vấn thêm từ Việt Anh.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const settings = await getSettings();
   return (
     <html lang="vi">
       <head>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-9VES47474P"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-9VES47474P');
-          `}
-        </Script>
+        {settings.ga_id && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${settings.ga_id}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${settings.ga_id}');
+              `}
+            </Script>
+          </>
+        )}
       </head>
       <body className={inter.className}>{
       children}
       <HideOnAdmin>
       <div className="fixed bottom-4 right-4 lg:bottom-8 lg:right-8 flex flex-col gap-2 items-end">
-      <FloatingButton href="https://zalo.me/0937998390" className="p-0 bg-white relative w-fit">
+      {settings.zalo && (<FloatingButton href={zaloHref(settings.zalo)} className="p-0 bg-white relative w-fit">
         <Image
           src="/logo-zalo.svg"
           alt='zalo'
@@ -47,8 +53,8 @@ export default function RootLayout({ children }) {
           height={64}
           className='size-12'
         />
-      </FloatingButton>
-      <FloatingButton href="tel:0937998390" className="p-0 bg-primary relative px-4 py-2">
+      </FloatingButton>)}
+      <FloatingButton href={telHref(settings.hotline)} className="p-0 bg-primary relative px-4 py-2">
       <svg
 								xmlns='http://www.w3.org/2000/svg'
 								viewBox='0 0 24 24'
@@ -60,7 +66,7 @@ export default function RootLayout({ children }) {
 									clipRule='evenodd'
 								/>
 							</svg>
-              <span className='text-white text-sm pl-2'>0937998390</span>
+              <span className='text-white text-sm pl-2'>{settings.hotline}</span>
       </FloatingButton>
       </div>
       </HideOnAdmin>

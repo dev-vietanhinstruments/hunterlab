@@ -9,6 +9,7 @@ const ITEMS = [
 	{ href: '/admin/categories', label: 'Danh mục' },
 	{ href: '/admin/industries', label: 'Lĩnh vực' },
 	{ href: '/admin/media', label: 'Thư viện ảnh' },
+	{ href: '/admin/settings', label: 'Cài đặt chung' },
 ]
 
 export default function AdminNav() {

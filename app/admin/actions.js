@@ -258,6 +258,40 @@ export async function listMedia() {
 	})
 }
 
+// ---------- cài đặt chung ----------
+const url = (v) => {
+	const t = str(v)
+	return t && !/^https?:\/\//i.test(t) && !t.startsWith('/') ? 'https://' + t : t
+}
+
+export async function saveSettings(input) {
+	return run(async (c) => {
+		const i = input || {}
+		const data = {
+			company_name: str(i.company_name),
+			hotline: str(i.hotline),
+			email: str(i.email),
+			zalo: str(i.zalo),
+			website: url(i.website),
+			logo_url: str(i.logo_url),
+			facebook: url(i.facebook),
+			linkedin: url(i.linkedin),
+			youtube: url(i.youtube),
+			ga_id: str(i.ga_id),
+			branches: list(i.branches)
+				.map((b) => ({ name: str(b?.name), address: str(b?.address), phone: str(b?.phone), map_url: url(b?.map_url) }))
+				.filter((b) => b.name || b.address),
+		}
+		if (!data.company_name) return fail('Hãy nhập tên công ty.')
+		if (!data.hotline) return fail('Hãy nhập số hotline.')
+		if (data.ga_id && !/^G-[A-Z0-9]+$/i.test(data.ga_id)) return fail('Mã Analytics có dạng G-XXXXXXXXXX. Để trống nếu không dùng.')
+		const { error } = await c.from('settings').upsert({ id: 1, data, updated_at: new Date().toISOString() })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
 // ---------- nhập dữ liệu mẫu từ web hiện tại ----------
 export async function importSampleData() {
 	return run(async (c) => {
