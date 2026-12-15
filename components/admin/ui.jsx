@@ -4,19 +4,19 @@ import { listMedia } from '@/app/admin/actions'
 import RichTextField from './RichTextField'
 
 export const inputCls =
-	'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100'
+	'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100'
 
 export const btnPrimary =
-	'inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed'
+	'inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed'
 export const btnGhost =
-	'inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed'
+	'inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed'
 export const btnDanger =
-	'inline-flex items-center justify-center rounded-md border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50'
+	'inline-flex items-center justify-center rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 shadow-sm transition-colors hover:bg-red-50 disabled:opacity-50'
 
 export function Card({ title, desc, children }) {
 	return (
-		<section className='rounded-lg border border-slate-200 bg-white p-5 mb-5'>
-			{title && <h2 className='text-base font-semibold text-slate-900'>{title}</h2>}
+		<section className='mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-6'>
+			{title && <h2 className='border-l-4 border-secondary pl-3 text-base font-semibold text-slate-900'>{title}</h2>}
 			{desc && <p className='mt-1 mb-4 text-sm text-slate-500'>{desc}</p>}
 			{!desc && title && <div className='mb-4' />}
 			{children}
@@ -319,7 +319,7 @@ export const MD_HINT = 'Chọn chữ rồi bấm nút trên thanh công cụ đ�
 // ---------- thanh lưu cố định ở cuối trang ----------
 export function SaveBar({ saving, message, onDelete, deleting, children }) {
 	return (
-		<div className='sticky bottom-0 -mx-4 md:-mx-8 mt-2 border-t border-slate-200 bg-white/95 px-4 md:px-8 py-3 backdrop-blur'>
+		<div className='sticky bottom-0 -mx-4 md:-mx-8 mt-2 border-t border-slate-200 bg-white/95 px-4 md:px-8 py-3 shadow-[0_-4px_12px_-6px_rgba(15,23,42,0.15)] backdrop-blur'>
 			<div className='flex flex-wrap items-center gap-3'>
 				<button type='submit' className={btnPrimary} disabled={saving || deleting}>
 					{saving ? 'Đang lưu…' : 'Lưu thay đổi'}
@@ -342,9 +342,9 @@ export function SaveBar({ saving, message, onDelete, deleting, children }) {
 
 export function PageHeader({ title, desc, action }) {
 	return (
-		<div className='mb-6 flex flex-wrap items-start justify-between gap-3'>
+		<div className='mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-5'>
 			<div>
-				<h1 className='text-2xl font-semibold text-slate-900'>{title}</h1>
+				<h1 className='text-2xl font-semibold tracking-tight text-primary'>{title}</h1>
 				{desc && <p className='mt-1 text-sm text-slate-600 max-w-2xl'>{desc}</p>}
 			</div>
 			{action}

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { db, isDbConfigured } from '@/lib/supabase'
 import { PageHeader, Card, Notice, btnPrimary, btnGhost } from '@/components/admin/ui'
 import ImportButton from './ImportButton'
+import Icon from '@/components/admin/icons'
 
 const ENV_VARS = [
 	['SUPABASE_URL', 'Địa chỉ dự án Supabase'],
@@ -78,23 +79,29 @@ export default async function Dashboard() {
 				<>
 					<div className='mb-6 grid gap-4 sm:grid-cols-3'>
 						{[
-							['Sản phẩm', counts.products, counts.drafts ? `${counts.drafts} bản nháp` : 'Tất cả đã đăng', '/admin/products'],
-							['Danh mục', counts.categories, '', '/admin/categories'],
-							['Lĩnh vực', counts.industries, '', '/admin/industries'],
-						].map(([label, n, sub, href]) => (
-							<Link key={label} href={href} className='rounded-lg border border-slate-200 bg-white p-5 hover:border-primary'>
-								<div className='text-3xl font-semibold text-slate-900'>{n}</div>
-								<div className='text-sm text-slate-700'>{label}</div>
-								{sub && <div className='mt-1 text-xs text-slate-500'>{sub}</div>}
+							['Sản phẩm', counts.products, counts.drafts ? `${counts.drafts} bản nháp` : 'Tất cả đã đăng', '/admin/products', 'box', 'bg-primary/10 text-primary'],
+							['Danh mục', counts.categories, 'Nhóm sản phẩm', '/admin/categories', 'folder', 'bg-secondary/10 text-secondary'],
+							['Lĩnh vực', counts.industries, 'Ngành ứng dụng', '/admin/industries', 'grid', 'bg-amber-50 text-amber-700'],
+						].map(([label, n, sub, href, icon, tone]) => (
+							<Link key={label} href={href} className='group flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md'>
+								<span className={`flex size-12 items-center justify-center rounded-xl ${tone}`}>
+									<Icon name={icon} className='size-6' />
+								</span>
+								<span>
+									<span className='block text-3xl font-semibold leading-none text-slate-900'>{n}</span>
+									<span className='mt-1 block text-sm font-medium text-slate-700'>{label}</span>
+									<span className='block text-xs text-slate-500'>{sub}</span>
+								</span>
 							</Link>
 						))}
 					</div>
 					<Card title='Làm nhanh'>
 						<div className='flex flex-wrap gap-2'>
-							<Link href='/admin/products/new' className={btnPrimary}>Thêm sản phẩm</Link>
-							<Link href='/admin/industries/new' className={btnGhost}>Thêm lĩnh vực</Link>
-							<Link href='/admin/categories/new' className={btnGhost}>Thêm danh mục</Link>
-							<Link href='/admin/media' className={btnGhost}>Thư viện ảnh</Link>
+							<Link href='/admin/products/new' className={btnPrimary}><Icon name='plus' className='size-4' />Thêm sản phẩm</Link>
+							<Link href='/admin/articles/new' className={btnGhost}><Icon name='plus' className='size-4' />Viết bài</Link>
+							<Link href='/admin/industries/new' className={btnGhost}><Icon name='plus' className='size-4' />Thêm lĩnh vực</Link>
+							<Link href='/admin/banners/new' className={btnGhost}><Icon name='plus' className='size-4' />Thêm banner</Link>
+							<Link href='/admin/media' className={btnGhost}><Icon name='library' className='size-4' />Thư viện ảnh</Link>
 						</div>
 						<p className='mt-4 text-sm text-slate-500'>Sau khi lưu, website cập nhật ngay, bạn không cần làm gì thêm.</p>
 					</Card>
