@@ -9,6 +9,7 @@ import { getSettings, telHref } from '@/lib/settings'
 
 export const metadata = {
 	title: 'Liên hệ',
+	alternates: { canonical: '/contact' },
 }
 
 export default async function Page() {

@@ -7,6 +7,8 @@ import Image from "next/image";
 import { Analytics } from "@vercel/analytics/react"
 import HideOnAdmin from "@/components/HideOnAdmin";
 import { getSettings, telHref, zaloHref } from "@/lib/settings";
+import JsonLd from "@/components/JsonLd";
+import { organizationLd, websiteLd } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -15,6 +17,12 @@ export const metadata = {
   title: {
     default: "Thiết bị HunterLab - Phân phối bởi Việt Anh",
     template: '%s | Thiết bị HunterLab - Phân phối bởi Việt Anh',
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Thiết bị HunterLab - Phân phối bởi Việt Anh",
+    locale: "vi_VN",
+    images: ["/logo_hunterlab.png"],
   },
   description: "HunterLab tự tin là nhà sản xuất hàng đầu trong trong việc sản xuất và cung cấp các thiết bị đo màu. Tìm hiểu thêm về các giải pháp của HunterLab và nhận hỗ trợ tư vấn thêm từ Việt Anh.",
 };
@@ -41,7 +49,9 @@ export default async function RootLayout({ children }) {
           </>
         )}
       </head>
-      <body className={inter.className}>{
+      <body className={inter.className}>
+      <JsonLd data={[organizationLd(settings), websiteLd()]} />
+      {
       children}
       <HideOnAdmin>
       <div className="fixed bottom-4 right-4 lg:bottom-8 lg:right-8 flex flex-col gap-2 items-end">

@@ -16,6 +16,7 @@ export async function generateMetadata() {
 	const page = await getPage('about')
 	return {
 		title: page?.seo_title || 'Về chúng tôi',
+		alternates: { canonical: '/about' },
 		...(page?.seo_description ? { description: page.seo_description } : {}),
 	}
 }
