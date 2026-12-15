@@ -1,8 +1,8 @@
 import Header from '@/components/Header/index'
 import Footer from '@/components/Footer/index'
-import { PRODUCTS } from '@/consts/products'
-import { INDUSTRIES } from '@/consts/industries'
-import { CATEGORIES } from '@/consts/categories'
+import { getProducts, getProduct, getIndustries, getCategories } from '@/lib/data'
+import { productPath, industryPath } from '@/lib/paths'
+import { notFound } from 'next/navigation'
 import Intro from '@/components/Layout/Intro'
 import Section from '@/components/Layout/Section'
 import Image from 'next/image'
@@ -10,44 +10,48 @@ import Button, { TagButton } from '@/components/Button'
 import Link from 'next/link'
 import { DocCard } from '@/components/Card'
 import SupportSection from '@/components/SupportSection'
-import toLowerCaseNonAccentVietnamese from '@/utils/nonAccentVietnamese'
 import RenderMarkdownBlock from '@/components/RenderBlock'
+
+export const revalidate = 3600
 
 
 export async function generateMetadata({ params }) {
 	const id = params.slug.split('-p.')[1]
-   
-	const product = PRODUCTS.find((product) => product.id === id)
+
+	const product = await getProduct(id)
+	if (!product) return {}
 
 	return {
-	  title: product.name,
+	  title: product.seoTitle || product.name,
+	  ...(product.seoDescription ? { description: product.seoDescription } : {}),
 	}
 }
 
 export async function generateStaticParams() {
-	return PRODUCTS.map((product) => ({
-		slug: `${toLowerCaseNonAccentVietnamese(product.name).replace(/\s+/g, '-')}-p.${product.id}`,
+	const products = await getProducts()
+	return products.map((product) => ({
+		slug: productPath(product).replace('/products/', ''),
 	}))
 }
 
-export default function Page({ params }) {
+export default async function Page({ params }) {
 	const id = params.slug.split('-p.')[1]
 
-	const product = PRODUCTS.find((product) => product.id === id)
+	const product = await getProduct(id)
+	if (!product) notFound()
+	const CATEGORIES = await getCategories()
+	const INDUSTRIES = await getIndustries()
 	const category = CATEGORIES.find(
 		(category) => product.category === category.id
-	)
+	) || { tag: '', name: 'Sản phẩm' }
 	const industries = product.industries
 	const specifications = product.specifications
 	const assets = product.assets
 	const documents = product.documents
 
-	const industryRecords = industries.map((industry, index) => {
-		const matchedIndustry = INDUSTRIES.find(
-			(indus) => indus.id === industry
-		)
-		return matchedIndustry
-	})
+	const industryRecords = industries
+		.map((industry) => INDUSTRIES.find((indus) => indus.id === industry))
+		.filter(Boolean)
 
 	return (
 		<div className='flex flex-col relative'>
@@ -78,15 +82,10 @@ export default function Page({ params }) {
 							<div className='flex flex-row gap-2 flex-wrap text-lg lg:text-xl mb-4'>
 								{industryRecords.length ? (
 									industryRecords.map((industry, index) => {
-										const industryPath = `/industries/${toLowerCaseNonAccentVietnamese(
-											industry.name
-										).replace(/\s+/g, '-')}-i.${
-											industry.id
-										}`
 										return (
 											<TagButton
 												key={index}
-												href={industryPath}>
+												href={industryPath(industry)}>
 												{industry.name}
 											</TagButton>
 										)

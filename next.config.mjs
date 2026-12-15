@@ -18,6 +18,10 @@ const nextConfig = {
             protocol: 'https',
             hostname: 'hunterlab-prod.s3.amazonaws.com',
             },
+            {
+            protocol: 'https',
+            hostname: '**.supabase.co',
+            },
         ],
     },
 };
