@@ -1,5 +1,6 @@
 import { getProducts, getIndustries } from '@/lib/data'
 import { getArticles } from '@/lib/articles'
+import { getFaqs } from '@/lib/faqs'
 import { getSettings } from '@/lib/settings'
 import { productPath, industryPath, articlePath } from '@/lib/paths'
 import { SITE_URL } from '@/lib/site'
@@ -10,9 +11,9 @@ export const revalidate = 3600
 // Tệp giới thiệu website cho các công cụ AI (chuẩn llms.txt).
 export async function GET() {
 	const settings = await getSettings()
-	let products = [], industries = [], articles = []
+	let products = [], industries = [], articles = [], faqs = []
 	try {
-		;[products, industries, articles] = await Promise.all([getProducts(), getIndustries(), getArticles()])
+		;[products, industries, articles, faqs] = await Promise.all([getProducts(), getIndustries(), getArticles(), getFaqs()])
 	} catch (e) {
 		console.error('[llms.txt] Không đọc được dữ liệu:', e.message)
 	}
@@ -40,6 +41,7 @@ export async function GET() {
 		lines.push('', '## Bài viết')
 		articles.forEach((a) => lines.push(`- [${a.title}](${SITE_URL}${articlePath(a)})${a.excerpt ? ': ' + plain(a.excerpt, 160) : ''}`))
 	}
+	if (faqs.length) lines.push('', '## Câu hỏi thường gặp', `- [Câu hỏi thường gặp](${SITE_URL}/faq)`)
 	return new Response(lines.join('\n') + '\n', {
 		headers: { 'Content-Type': 'text/plain; charset=utf-8' },
 	})

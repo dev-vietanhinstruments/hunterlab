@@ -13,6 +13,8 @@ import SupportSection from '@/components/SupportSection'
 import RenderMarkdownBlock from '@/components/RenderBlock'
 import { getSettings, telHref } from '@/lib/settings'
 import JsonLd from '@/components/JsonLd'
+import FaqList from '@/components/FaqList'
+import { getFaqs } from '@/lib/faqs'
 import { abs, plain, redirectIfStale, breadcrumbLd } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site'
 
@@ -53,6 +55,7 @@ export default async function Page({ params }) {
 	const CATEGORIES = await getCategories()
 	const INDUSTRIES = await getIndustries()
 	const settings = await getSettings()
+	const faqs = await getFaqs({ productId: product.id })
 	const category = CATEGORIES.find(
 		(category) => product.category === category.id
 	) || { tag: '', name: 'Sản phẩm' }
@@ -198,6 +201,12 @@ export default async function Page({ params }) {
 						</div>
 					</Section>
 				) : null}
+				{faqs.length > 0 && (
+					<Section>
+						<Section.Heading>Câu hỏi thường gặp</Section.Heading>
+						<FaqList faqs={faqs} />
+					</Section>
+				)}
 				<SupportSection />
 			</main>
 			<Footer />
