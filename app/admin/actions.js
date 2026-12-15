@@ -316,6 +316,77 @@ export async function savePage(input) {
 	})
 }
 
+// ---------- danh mục bài viết ----------
+export async function saveArticleCategory(input) {
+	return run(async (c) => {
+		const row = {
+			name: str(input.name),
+			tag: str(input.tag).toLowerCase(),
+			description: strOrNull(input.description),
+			sort_order: int(input.sort_order, 0),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.name) return fail('Vui lòng nhập tên danh mục.')
+		if (!/^[a-z0-9-]+$/.test(row.tag)) {
+			return fail('Mã đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (ví dụ: tin-tuc).')
+		}
+		const id = input.id ? int(input.id) : await nextId(c, 'article_categories')
+		const { error } = await c.from('article_categories').upsert({ id, ...row })
+		if (error) {
+			if (error.code === '23505') return fail('Mã đường dẫn này đã được danh mục khác dùng.')
+			return fail('Không lưu được: ' + error.message)
+		}
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteArticleCategory(id) {
+	return run(async (c) => {
+		const { count } = await c.from('articles').select('id', { count: 'exact', head: true }).eq('category_id', int(id))
+		if (count > 0) return fail(`Danh mục này còn ${count} bài viết. Hãy chuyển các bài sang danh mục khác trước khi xóa.`)
+		const { error } = await c.from('article_categories').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
+// ---------- bài viết ----------
+export async function saveArticle(input) {
+	return run(async (c) => {
+		const row = {
+			title: str(input.title),
+			category_id: input.category_id ? int(input.category_id) : null,
+			cover: strOrNull(input.cover),
+			excerpt: strOrNull(input.excerpt),
+			content: typeof input.content === 'string' ? input.content : '',
+			published: input.published === true,
+			published_at: dateOrNull(input.published_at) || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }),
+			seo_title: strOrNull(input.seo_title),
+			seo_description: strOrNull(input.seo_description),
+			products: list(input.products).map((x) => int(x)).filter(Boolean),
+			industries: list(input.industries).map((x) => int(x)).filter(Boolean),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.title) return fail('Vui lòng nhập tiêu đề bài viết.')
+		const id = input.id ? int(input.id) : await nextId(c, 'articles')
+		const { error } = await c.from('articles').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteArticle(id) {
+	return run(async (c) => {
+		const { error } = await c.from('articles').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
 // ---------- lĩnh vực ----------
 export async function saveIndustry(input) {
 	return run(async (c) => {

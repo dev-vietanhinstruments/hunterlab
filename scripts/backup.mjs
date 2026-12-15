@@ -11,7 +11,7 @@ if (!URL_ || !KEY) {
 }
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` }
 const OUT = 'backup-out'
-const TABLES = ['categories', 'industries', 'products', 'settings', 'banners', 'partners', 'standards', 'pages']
+const TABLES = ['categories', 'industries', 'products', 'settings', 'banners', 'partners', 'standards', 'pages', 'article_categories', 'articles']
 const BUCKET = 'media'
 
 async function getJson(path, init = {}) {

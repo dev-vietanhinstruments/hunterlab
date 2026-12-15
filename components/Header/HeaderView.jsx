@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 
 const telHref = (v) => `tel:${String(v || '').replace(/[^\d+]/g, '')}`
 
-export default function HeaderView({ settings }) {
+export default function HeaderView({ settings, hasArticles }) {
 	const pathname = usePathname()
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -119,6 +119,15 @@ export default function HeaderView({ settings }) {
 									}`}>
 									Lĩnh vực
 								</Link>
+								{hasArticles && (
+									<Link
+										href='/blog'
+										className={`decoration-primary decoration-2 hover:underline underline-offset-8 ${
+											pathname.startsWith('/blog') ? 'underline' : ''
+										}`}>
+										Bài viết
+									</Link>
+								)}
 								<Link
 									href='/about'
 									className={`decoration-primary decoration-2 hover:underline underline-offset-8 ${
@@ -193,6 +202,15 @@ export default function HeaderView({ settings }) {
 						}`}>
 						Lĩnh vực
 					</Link>
+					{hasArticles && (
+						<Link
+							href='/blog'
+							className={`decoration-primary decoration-2 hover:underline underline-offset-8 ${
+								pathname.startsWith('/blog') ? 'underline' : ''
+							}`}>
+							Bài viết
+						</Link>
+					)}
 					<Link
 						href='/about'
 						className={`decoration-primary decoration-2 hover:underline underline-offset-8 ${
