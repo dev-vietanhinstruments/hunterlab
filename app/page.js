@@ -5,16 +5,19 @@ import ProductCard, {
 	IndustryCard,
 	StandardCard,
 } from '@/components/Card'
-import { INDUSTRIES } from '@/consts/industries'
+import { getIndustries } from '@/lib/data'
+import { industryPath } from '@/lib/paths'
 import { PartnersCarousel } from '@/components/Carousel'
 import Section from '@/components/Layout/Section'
 import Intro from '@/components/Layout/Intro'
 import SupportSection from '@/components/SupportSection'
-import toLowerCaseNonAccentVietnamese from '@/utils/nonAccentVietnamese'
 import Image from 'next/image'
 
 
-export default function Home() {
+export const revalidate = 3600
+
+export default async function Home() {
+	const INDUSTRIES = await getIndustries()
 	return (
 		<div className='flex flex-col relative'>
 			<Header />
@@ -65,13 +68,13 @@ export default function Home() {
 					</Section.Subtext>
 					<div className='grid grid-flow-row grid-cols-2 md:grid-cols-3 gap-6 w-full'>
 						{INDUSTRIES.map((industry, index) => {
-							const industryPath = `/industries/${toLowerCaseNonAccentVietnamese(industry.name).replace(/\s+/g, '-')}-i.${industry.id}`;
+							const href = industryPath(industry);
 							return (
 								<IndustryCard
 									key={index}
 									name={industry.name}
 									image={industry.icon}
-									href={industryPath}
+									href={href}
 								/>
 							)
 						})}

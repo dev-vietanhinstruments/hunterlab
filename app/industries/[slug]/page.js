@@ -1,34 +1,41 @@
 import Header from '@/components/Header/index'
 import Footer from '@/components/Footer/index'
 import ProductCard from '@/components/Card'
-import { PRODUCTS } from '@/consts/products'
-import { INDUSTRIES } from '@/consts/industries'
+import { getProducts, getIndustries, getIndustry } from '@/lib/data'
+import { productPath, industryPath } from '@/lib/paths'
+import { notFound } from 'next/navigation'
 import Section from '@/components/Layout/Section'
 import Intro from '@/components/Layout/Intro'
 import SupportSection from '@/components/SupportSection'
-import toLowerCaseNonAccentVietnamese from '@/utils/nonAccentVietnamese'
+
+export const revalidate = 3600
 
 
 export async function generateMetadata({ params }) {
 	const id = params.slug.split('-i.')[1]
-   
-	const industry = INDUSTRIES.find((industry) => industry.id === id)
+
+	const industry = await getIndustry(id)
+	if (!industry) return {}
 
 	return {
-	  title: industry.name,
+	  title: industry.seoTitle || industry.name,
+	  ...(industry.seoDescription ? { description: industry.seoDescription } : {}),
 	}
 }
 
 export async function generateStaticParams() {
-	return INDUSTRIES.map((industry) => ({
-		slug: `${toLowerCaseNonAccentVietnamese(industry.name).replace(/\s+/g, '-')}-i.${industry.id}`,
+	const industries = await getIndustries()
+	return industries.map((industry) => ({
+		slug: industryPath(industry).replace('/industries/', ''),
 	}))
 }
 
-export default function Page({ params }) {
+export default async function Page({ params }) {
 	const id = params.slug.split('-i.')[1]
 
-	const industry = INDUSTRIES.find((industry) => industry.id === id)
+	const industry = await getIndustry(id)
+	if (!industry) notFound()
+	const PRODUCTS = await getProducts()
 	const products = industry.products
 	const application = industry.application
 
@@ -66,19 +73,14 @@ export default function Page({ params }) {
 							const matchedProduct = PRODUCTS.find(
 								(prod) => prod.id === product
 							)
-
-							const productPath = `/products/${toLowerCaseNonAccentVietnamese(
-								matchedProduct.name
-							).replace(/\s+/g, '-')}-p.${matchedProduct.id}`
+							if (!matchedProduct) return null
 							return (
-								matchedProduct && (
-									<ProductCard
-										key={matchedProduct.id}
-										name={matchedProduct.name}
-										image={matchedProduct.image}
-										href={productPath}
-									/>
-								)
+								<ProductCard
+									key={matchedProduct.id}
+									name={matchedProduct.name}
+									image={matchedProduct.image}
+									href={productPath(matchedProduct)}
+								/>
 							)
 						})}
 					</div>

@@ -1,0 +1,47 @@
+# HunterLab: quy tắc cho Claude
+Người dùng KHÔNG biết code. Trả lời tiếng Việt, ngắn, đơn giản; không dùng thuật ngữ khi không cần.
+Stack: Next.js 14.2.5 (App Router, JS), Tailwind, yarn, Supabase (DB + Storage), Vercel.
+Màu: primary #1E1464, secondary #007784. Không dùng lớp gray-* (đã bị ghi đè trong tailwind.config.js), dùng slate-*.
+
+## Quy tắc kỹ thuật
+- Mỗi lần chỉ làm MỘT giai đoạn người dùng giao. Không tự mở rộng phạm vi.
+- Luôn làm trên nhánh riêng (feat/<tên>), không commit vào main. Cuối giai đoạn: chạy `yarn build`, báo kết quả.
+- GIỮ NGUYÊN cách tạo URL (utils/nonAccentVietnamese.js): /products/<slug>-p.<id>, /industries/<slug>-i.<id>.
+- Đổi cấu trúc DB: viết file SQL mới trong supabase/migrations/ (chạy lại an toàn), nói rõ để người dùng dán vào Supabase SQL Editor.
+- Web công khai phải luôn có dữ liệu dự phòng (consts/) nếu DB lỗi.
+- Mọi server action phải kiểm tra đăng nhập admin.
+- Không đọc/ghi/in khóa bí mật. Không yêu cầu người dùng gửi khóa vào chat.
+- Số liệu kỹ thuật sản phẩm: không tự bịa, nhắc người dùng đối chiếu tài liệu hãng.
+- Tiết kiệm token: đọc file cần thiết thay vì quét cả repo; không in lại file dài.
+- Kết thúc mỗi giai đoạn: cập nhật mục "Trạng thái" bên dưới.
+
+## Cách làm việc (bắt buộc)
+1. Kiểm chứng trước, hướng dẫn sau: với mọi thao tác trên giao diện hoặc dịch vụ bên ngoài (Claude, GitHub, Supabase, Vercel...), phải tra tài liệu chính thức hoặc kiểm tra bằng công cụ trước. Không hướng dẫn từ trí nhớ.
+2. Nói rõ mức chắc chắn: ghi "đã kiểm chứng" (kèm nguồn) hoặc "chưa chắc, cần xem ảnh". Không trình bày phỏng đoán như sự thật.
+3. Chưa thấy giao diện thì xin ảnh chụp trước, rồi chỉ đúng nút. Mỗi lần chỉ một bước.
+4. Ưu tiên cách tự động: kết nối trực tiếp (GitHub, API, công cụ) trước, thao tác trình duyệt sau, bắt người dùng bấm tay là cuối cùng. Có thể tự kiểm tra thì tự kiểm tra, không hỏi người dùng "đã xong chưa".
+5. Khi cách đang làm không chạy sau 1 lần thử, dừng và tra cứu, không đoán thêm lần nữa và không đưa phương án thay thế cho thứ người dùng đã yêu cầu.
+6. Báo cáo ngắn (5-8 dòng): việc đã làm, kết quả đã kiểm tra, việc người dùng cần làm (nếu có). Không giải thích dài, không lặp lại hướng dẫn cũ.
+7. Việc người dùng phải làm tay chỉ gồm: dán SQL, nhập khóa/biến môi trường, đăng nhập, bấm Merge. Mọi việc khác Claude tự làm.
+
+## Yêu cầu chức năng (đã chốt, không hỏi lại)
+Mọi module có: danh sách, thêm/sửa/xóa, ẩn/hiện (Đã đăng/Bản nháp), thứ tự hiển thị, xác nhận trước khi xóa. Lưu xong web cập nhật ngay.
+- Sản phẩm: thêm nút "Nhân bản" (tạo bản nháp, tên thêm "(bản sao)", ID mới, không copy file, chỉ copy link).
+- Nhóm sản phẩm = bảng categories hiện có (máy để bàn, máy cầm tay, thiết bị & phần mềm kiểm soát chất lượng...).
+- Lĩnh vực: 9 lĩnh vực, nội dung trang chi tiết sửa trong admin, gán sản phẩm từ trang sản phẩm.
+- Banner: bảng mới; ảnh (bản máy tính và điện thoại nếu cần), tiêu đề, liên kết, thứ tự, ngày bắt đầu/kết thúc (để trống = luôn hiện). Hết hạn tự ẩn khi hiển thị, không cần cron.
+- Đối tác và tiêu chuẩn: hai danh sách riêng (đối tác: logo + tên + liên kết tùy chọn; tiêu chuẩn: tên + mô tả ngắn + logo tùy chọn).
+- Trang tĩnh: Giới thiệu, Chính sách bảo mật, Điều khoản sử dụng, khối dịch vụ hỗ trợ. Soạn bằng Markdown có xem trước; mỗi trang có ô SEO.
+- Cài đặt chung (nguồn duy nhất): tên công ty, chi nhánh HCM/HN (địa chỉ, điện thoại), hotline, email, Zalo, mạng xã hội, logo, mã Analytics. Footer, trang Liên hệ, nút nổi Zalo/gọi đều lấy từ đây.
+- Kho ảnh/tài liệu: mọi form dùng chung ô "Chọn từ kho" hoặc "Tải lên". Ảnh tự thu nhỏ (WebP, tối đa 1600px). File tối đa 4MB.
+- Nhập dữ liệu: nút nhập từ nội dung hiện có, chỉ chạy khi bảng trống.
+- Sao lưu: xuất toàn bộ dữ liệu ra JSON mỗi tuần bằng GitHub Actions, lưu trong thư mục backups/.
+- Dữ liệu dự phòng: module mới nào cũng có nội dung mặc định trong code để web không trống nếu DB lỗi.
+
+## Thứ tự giai đoạn
+GĐ0 kiểm chứng cài đặt; GĐ1 nền chung (nhân bản, chọn ảnh từ kho, sửa tên miền sitemap, lang=vi); GĐ2 cài đặt chung; GĐ3 banner; GĐ4 đối tác và tiêu chuẩn; GĐ5 trang tĩnh; GĐ6 nhập dữ liệu và sao lưu. Sau đó SEO/AEO/GEO (JSON-LD, FAQ, bài viết, llms.txt, chuyển hướng 301).
+
+## Trạng thái
+- GĐ0: gói quản trị (Giai đoạn 1 của handoff) đã thêm vào repo qua nhánh feat/admin-phase0. Chờ người dùng merge, tạo Supabase, đặt biến môi trường Vercel, nhập dữ liệu.
+- Chưa thử với Supabase/Vercel thật: nếu lỗi khi cài, nghi ngờ đầu tiên là khóa `sb_secret_...` và Storage.
+- Việc kế tiếp: GĐ1.

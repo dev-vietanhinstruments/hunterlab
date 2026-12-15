@@ -4,6 +4,7 @@ import "./globals.css";
 import { FloatingButton } from './../components/Button/index';
 import Image from "next/image";
 import { Analytics } from "@vercel/analytics/react"
+import HideOnAdmin from "@/components/HideOnAdmin";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className={inter.className}>{
       children}
+      <HideOnAdmin>
       <div className="fixed bottom-4 right-4 lg:bottom-8 lg:right-8 flex flex-col gap-2 items-end">
       <FloatingButton href="https://zalo.me/0937998390" className="p-0 bg-white relative w-fit">
         <Image
@@ -60,6 +62,7 @@ export default function RootLayout({ children }) {
               <span className='text-white text-sm pl-2'>0937998390</span>
       </FloatingButton>
       </div>
+      </HideOnAdmin>
       <Analytics />
       </body>
     </html>

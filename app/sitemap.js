@@ -1,20 +1,21 @@
-import { PRODUCTS } from '@/consts/products';
-import { INDUSTRIES } from '@/consts/industries';
-import toLowerCaseNonAccentVietnamese from '@/utils/nonAccentVietnamese'
+import { getProducts, getIndustries } from '@/lib/data';
+import { productPath, industryPath } from '@/lib/paths';
+
+export const dynamic = 'force-dynamic'
 
 
-function getProductsRoutes() {
+function getProductsRoutes(PRODUCTS) {
   return PRODUCTS.map((product) => ({
-    url: `https://hunterlab-vietanh.vercel.app/products/${toLowerCaseNonAccentVietnamese(product.name).replace(/\s+/g, '-')}-p.${product.id}`,
+    url: `https://hunterlab-vietanh.vercel.app${productPath(product)}`,
     lastModified: new Date(),
     changeFrequency: 'yearly',
     priority: 0.8,
   }));
 }
 
-function getIndustriesRoutes() {
+function getIndustriesRoutes(INDUSTRIES) {
   return INDUSTRIES.map((industry) => ({
-    url: `https://hunterlab-vietanh.vercel.app/industries/${toLowerCaseNonAccentVietnamese(industry.name).replace(/\s+/g, '-')}-i.${industry.id}`,
+    url: `https://hunterlab-vietanh.vercel.app${industryPath(industry)}`,
     lastModified: new Date(),
     changeFrequency: 'yearly',
     priority: 0.5,
@@ -55,7 +56,8 @@ const staticRoutes = [
 ];
 
 export default async function sitemap() {
-  const dynamicRoutes = [...getProductsRoutes(), ...getIndustriesRoutes()];
+  const [products, industries] = await Promise.all([getProducts(), getIndustries()]);
+  const dynamicRoutes = [...getProductsRoutes(products), ...getIndustriesRoutes(industries)];
 
   return [...staticRoutes, ...dynamicRoutes];
 }

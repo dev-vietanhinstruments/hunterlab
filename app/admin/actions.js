@@ -1,0 +1,257 @@
+'use server'
+
+import { cookies } from 'next/headers'
+import { createHash, timingSafeEqual } from 'node:crypto'
+import { requireAdmin } from '@/lib/auth'
+import { SESSION_COOKIE, SESSION_MAX_AGE, createToken } from '@/lib/session'
+import { db, isDbConfigured, MEDIA_BUCKET } from '@/lib/supabase'
+import { refreshPublicSite } from '@/lib/revalidate'
+import { buildSeedRows } from '@/lib/seed'
+
+// ---------- tiện ích ----------
+const fail = (error) => ({ ok: false, error })
+
+async function run(fn) {
+	try {
+		await requireAdmin()
+		if (!isDbConfigured()) {
+			return fail('Chưa kết nối cơ sở dữ liệu. Xem hướng dẫn cài đặt ở trang Tổng quan.')
+		}
+		return await fn(db({ fresh: true }))
+	} catch (e) {
+		if (e.message === 'UNAUTHORIZED') {
+			return fail('Phiên đăng nhập đã hết hạn. Hãy tải lại trang và đăng nhập lại.')
+		}
+		console.error('[admin]', e)
+		return fail('Có lỗi xảy ra: ' + (e.message || 'không rõ nguyên nhân'))
+	}
+}
+
+const str = (v) => (typeof v === 'string' ? v.trim() : '')
+const strOrNull = (v) => str(v) || null
+const int = (v, d = 0) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.trunc(Number(v)) : d)
+const list = (v) => (Array.isArray(v) ? v : [])
+
+async function nextId(c, table) {
+	const { data, error } = await c
+		.from(table)
+		.select('id')
+		.order('id', { ascending: false })
+		.limit(1)
+	if (error) throw new Error(error.message)
+	return (data?.[0]?.id || 0) + 1
+}
+
+// ---------- đăng nhập ----------
+const sha = (s) => createHash('sha256').update(String(s)).digest()
+const same = (a, b) => timingSafeEqual(sha(a), sha(b))
+
+export async function login({ email, password }) {
+	const { ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_SECRET } = process.env
+	if (!ADMIN_EMAIL || !ADMIN_PASSWORD || !SESSION_SECRET) {
+		return fail('Chưa cài đặt tài khoản quản trị (thiếu ADMIN_EMAIL, ADMIN_PASSWORD hoặc SESSION_SECRET trên Vercel).')
+	}
+	const okEmail = same(str(email).toLowerCase(), ADMIN_EMAIL.trim().toLowerCase())
+	const okPass = same(password || '', ADMIN_PASSWORD)
+	if (!(okEmail && okPass)) {
+		await new Promise((r) => setTimeout(r, 800)) // làm chậm việc đoán mật khẩu
+		return fail('Email hoặc mật khẩu chưa đúng.')
+	}
+	cookies().set(SESSION_COOKIE, await createToken(SESSION_SECRET), {
+		httpOnly: true,
+		secure: process.env.NODE_ENV === 'production',
+		sameSite: 'lax',
+		path: '/',
+		maxAge: SESSION_MAX_AGE,
+	})
+	return { ok: true }
+}
+
+export async function logout() {
+	cookies().delete(SESSION_COOKIE)
+	return { ok: true }
+}
+
+// ---------- sản phẩm ----------
+export async function saveProduct(input) {
+	return run(async (c) => {
+		const row = {
+			name: str(input.name),
+			image: str(input.image),
+			category_id: int(input.category_id, 0),
+			industries: [...new Set(list(input.industries).map((x) => int(x, 0)).filter(Boolean))],
+			description: str(input.description),
+			features: list(input.features).map(str).filter(Boolean),
+			specifications: list(input.specifications)
+				.map((s) => ({ title: str(s?.title), desc: str(s?.desc) }))
+				.filter((s) => s.title || s.desc),
+			documents: list(input.documents)
+				.map((d) => ({ title: str(d?.title), href: str(d?.href) }))
+				.filter((d) => d.href)
+				.map((d) => ({ title: d.title || d.href, href: d.href })),
+			assets: list(input.assets).map(str).filter(Boolean),
+			cta_label: strOrNull(input.cta_label),
+			cta_href: strOrNull(input.cta_href),
+			published: input.published !== false,
+			sort_order: int(input.sort_order, 0),
+			seo_title: strOrNull(input.seo_title),
+			seo_description: strOrNull(input.seo_description),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.name) return fail('Vui lòng nhập tên sản phẩm.')
+		if (!row.image) return fail('Vui lòng chọn ảnh đại diện cho sản phẩm.')
+		if (!row.category_id) return fail('Vui lòng chọn danh mục.')
+		if (!row.cta_label || !row.cta_href) {
+			row.cta_label = null
+			row.cta_href = null
+		}
+		const id = input.id ? int(input.id) : await nextId(c, 'products')
+		const { error } = await c.from('products').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteProduct(id) {
+	return run(async (c) => {
+		const { error } = await c.from('products').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
+// ---------- danh mục ----------
+export async function saveCategory(input) {
+	return run(async (c) => {
+		const row = {
+			name: str(input.name),
+			tag: str(input.tag).toLowerCase(),
+			description: strOrNull(input.description),
+			show_in_industries: input.show_in_industries !== false,
+			sort_order: int(input.sort_order, 0),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.name) return fail('Vui lòng nhập tên danh mục.')
+		if (!/^[a-z0-9-]+$/.test(row.tag)) {
+			return fail('Mã đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (ví dụ: may-de-ban).')
+		}
+		const id = input.id ? int(input.id) : await nextId(c, 'categories')
+		const { error } = await c.from('categories').upsert({ id, ...row })
+		if (error) {
+			if (error.code === '23505') return fail('Mã đường dẫn này đã được danh mục khác dùng.')
+			return fail('Không lưu được: ' + error.message)
+		}
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteCategory(id) {
+	return run(async (c) => {
+		const { count } = await c
+			.from('products')
+			.select('id', { count: 'exact', head: true })
+			.eq('category_id', int(id))
+		if (count > 0) {
+			return fail(`Danh mục này còn ${count} sản phẩm. Hãy chuyển các sản phẩm sang danh mục khác trước khi xóa.`)
+		}
+		const { error } = await c.from('categories').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
+// ---------- lĩnh vực ----------
+export async function saveIndustry(input) {
+	return run(async (c) => {
+		const row = {
+			name: str(input.name),
+			icon: str(input.icon),
+			cover: strOrNull(input.cover),
+			app_desc: strOrNull(input.app_desc),
+			app_items: list(input.app_items).map(str).filter(Boolean),
+			published: input.published !== false,
+			sort_order: int(input.sort_order, 0),
+			seo_title: strOrNull(input.seo_title),
+			seo_description: strOrNull(input.seo_description),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.name) return fail('Vui lòng nhập tên lĩnh vực.')
+		if (!row.icon) return fail('Vui lòng chọn biểu tượng (icon) cho lĩnh vực.')
+		const id = input.id ? int(input.id) : await nextId(c, 'industries')
+		const { error } = await c.from('industries').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteIndustry(id) {
+	return run(async (c) => {
+		const n = int(id)
+		// gỡ lĩnh vực này khỏi các sản phẩm đang dùng nó
+		const { data: prods, error: e1 } = await c
+			.from('products')
+			.select('id, industries')
+			.contains('industries', [n])
+		if (e1) return fail('Không xóa được: ' + e1.message)
+		for (const p of prods || []) {
+			const { error } = await c
+				.from('products')
+				.update({ industries: p.industries.filter((x) => x !== n) })
+				.eq('id', p.id)
+			if (error) return fail('Không xóa được: ' + error.message)
+		}
+		const { error } = await c.from('industries').delete().eq('id', n)
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
+// ---------- thư viện ảnh ----------
+export async function deleteMedia(name) {
+	return run(async (c) => {
+		const { error } = await c.storage.from(MEDIA_BUCKET).remove([String(name)])
+		if (error) return fail('Không xóa được: ' + error.message)
+		return { ok: true }
+	})
+}
+
+// ---------- nhập dữ liệu mẫu từ web hiện tại ----------
+export async function importSampleData() {
+	return run(async (c) => {
+		const [p, i, k] = await Promise.all([
+			c.from('products').select('id', { count: 'exact', head: true }),
+			c.from('industries').select('id', { count: 'exact', head: true }),
+			c.from('categories').select('id', { count: 'exact', head: true }),
+		])
+		if (p.error || i.error || k.error) {
+			return fail('Chưa đọc được các bảng dữ liệu. Bạn đã chạy file supabase/schema.sql chưa?')
+		}
+		if (p.count > 0 || i.count > 0 || k.count > 0) {
+			return fail('Cơ sở dữ liệu đã có dữ liệu nên không nhập lại để tránh ghi đè.')
+		}
+		const rows = buildSeedRows()
+		for (const [table, data] of [
+			['categories', rows.categories],
+			['industries', rows.industries],
+			['products', rows.products],
+		]) {
+			const { error } = await c.from(table).insert(data)
+			if (error) return fail(`Lỗi khi nhập bảng ${table}: ${error.message}`)
+		}
+		refreshPublicSite()
+		return {
+			ok: true,
+			counts: {
+				categories: rows.categories.length,
+				industries: rows.industries.length,
+				products: rows.products.length,
+			},
+		}
+	})
+}
