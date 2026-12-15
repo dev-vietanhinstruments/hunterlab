@@ -12,6 +12,9 @@ import { DocCard } from '@/components/Card'
 import SupportSection from '@/components/SupportSection'
 import RenderMarkdownBlock from '@/components/RenderBlock'
 import { getSettings, telHref } from '@/lib/settings'
+import JsonLd from '@/components/JsonLd'
+import { abs, plain, redirectIfStale, breadcrumbLd } from '@/lib/seo'
+import { SITE_URL } from '@/lib/site'
 
 export const revalidate = 3600
 
@@ -25,6 +28,12 @@ export async function generateMetadata({ params }) {
 	return {
 	  title: product.seoTitle || product.name,
 	  ...(product.seoDescription ? { description: product.seoDescription } : {}),
+	  alternates: { canonical: `${SITE_URL}${productPath(product)}` },
+	  openGraph: {
+	    title: product.seoTitle || product.name,
+	    url: `${SITE_URL}${productPath(product)}`,
+	    ...(product.image ? { images: [abs(product.image)] } : {}),
+	  },
 	}
 }
 
@@ -40,6 +49,7 @@ export default async function Page({ params }) {
 
 	const product = await getProduct(id)
 	if (!product) notFound()
+	redirectIfStale(`/products/${params.slug}`, productPath(product))
 	const CATEGORIES = await getCategories()
 	const INDUSTRIES = await getIndustries()
 	const settings = await getSettings()
@@ -55,8 +65,28 @@ export default async function Page({ params }) {
 		.map((industry) => INDUSTRIES.find((indus) => indus.id === industry))
 		.filter(Boolean)
 
+	const productLd = {
+		'@context': 'https://schema.org',
+		'@type': 'Product',
+		name: product.name,
+		url: `${SITE_URL}${productPath(product)}`,
+		...(product.image ? { image: abs(product.image) } : {}),
+		description: product.seoDescription || plain(product.desc || product.features.join('. '), 300) || product.name,
+		brand: { '@type': 'Brand', name: 'HunterLab' },
+		category: category.name,
+	}
 	return (
 		<div className='flex flex-col relative'>
+			<JsonLd
+				data={[
+					productLd,
+					breadcrumbLd([
+						{ name: 'Trang chủ', path: '/' },
+						{ name: 'Sản phẩm', path: '/products' },
+						{ name: product.name, path: productPath(product) },
+					]),
+				]}
+			/>
 			<Header />
 			<main>
 				<Intro className='bg-card'>

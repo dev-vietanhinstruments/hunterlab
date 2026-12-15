@@ -10,6 +10,7 @@ import { getArticle, getArticleCategories } from '@/lib/articles'
 import { getProducts, getIndustries } from '@/lib/data'
 import { productPath, industryPath, articlePath } from '@/lib/paths'
 import { SITE_URL } from '@/lib/site'
+import { redirectIfStale } from '@/lib/seo'
 
 export const revalidate = 3600
 
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
 	const a = await getArticle(idOf(params.slug))
 	if (!a) notFound()
+	redirectIfStale(`/blog/${params.slug}`, articlePath(a))
 	const [categories, products, industries] = await Promise.all([getArticleCategories(), getProducts(), getIndustries()])
 	const cat = categories.find((c) => c.id === a.categoryId)
 	const relProducts = a.products.map((id) => products.find((p) => p.id === id)).filter(Boolean)

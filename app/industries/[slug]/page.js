@@ -7,6 +7,9 @@ import { notFound } from 'next/navigation'
 import Section from '@/components/Layout/Section'
 import Intro from '@/components/Layout/Intro'
 import SupportSection from '@/components/SupportSection'
+import JsonLd from '@/components/JsonLd'
+import { abs, redirectIfStale, breadcrumbLd } from '@/lib/seo'
+import { SITE_URL } from '@/lib/site'
 
 export const revalidate = 3600
 
@@ -20,6 +23,12 @@ export async function generateMetadata({ params }) {
 	return {
 	  title: industry.seoTitle || industry.name,
 	  ...(industry.seoDescription ? { description: industry.seoDescription } : {}),
+	  alternates: { canonical: `${SITE_URL}${industryPath(industry)}` },
+	  openGraph: {
+	    title: industry.seoTitle || industry.name,
+	    url: `${SITE_URL}${industryPath(industry)}`,
+	    ...(industry.cover ? { images: [abs(industry.cover)] } : {}),
+	  },
 	}
 }
 
@@ -35,12 +44,20 @@ export default async function Page({ params }) {
 
 	const industry = await getIndustry(id)
 	if (!industry) notFound()
+	redirectIfStale(`/industries/${params.slug}`, industryPath(industry))
 	const PRODUCTS = await getProducts()
 	const products = industry.products
 	const application = industry.application
 
 	return (
 		<div className='flex flex-col relative'>
+			<JsonLd
+				data={breadcrumbLd([
+					{ name: 'Trang chủ', path: '/' },
+					{ name: 'Lĩnh vực', path: '/industries' },
+					{ name: industry.name, path: industryPath(industry) },
+				])}
+			/>
 			<Header />
 			<main>
 				<Intro

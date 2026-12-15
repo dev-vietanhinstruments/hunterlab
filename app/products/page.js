@@ -12,6 +12,7 @@ import SupportSection from '@/components/SupportSection'
 
 export const metadata = {
 	title: "Sản phẩm",
+	alternates: { canonical: "/products" },
 };
 
 export const revalidate = 3600
