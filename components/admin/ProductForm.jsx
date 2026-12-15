@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { saveProduct, deleteProduct } from '@/app/admin/actions'
 import {
 	Card, Field, ImageField, MarkdownField, MD_HINT, StringListEditor, RowTools, move,
-	SaveBar, UploadButton, CharCount, inputCls, btnGhost,
+	SaveBar, UploadButton, MediaPickerButton, CharCount, inputCls, btnGhost,
 } from './ui'
 
 export default function ProductForm({ initial, categories, industries, publicUrl }) {
@@ -131,6 +131,7 @@ export default function ProductForm({ initial, categories, industries, publicUrl
 							<UploadButton accept='application/pdf' onDone={({ url }, file) => setF((s) => ({ ...s, documents: s.documents.map((x, j) => (j === i ? { title: x.title || file.name.replace(/\.pdf$/i, ''), href: url } : x)) }))}>
 								Tải PDF
 							</UploadButton>
+							<MediaPickerButton kind='pdf' onPick={([file]) => setF((s) => ({ ...s, documents: s.documents.map((x, j) => (j === i ? { title: x.title || file.name.replace(/\.pdf$/i, ''), href: file.url } : x)) }))} />
 							<RowTools index={i} count={f.documents.length} onMove={(a, b) => set('documents', move(f.documents, a, b))} onRemove={(k) => set('documents', f.documents.filter((_, j) => j !== k))} />
 						</div>
 					</div>
@@ -158,6 +159,9 @@ export default function ProductForm({ initial, categories, industries, publicUrl
 					<UploadButton multiple accept='image/jpeg,image/png,image/webp,image/gif,image/avif' onDone={({ url }) => setF((s) => ({ ...s, assets: [...s.assets, url] }))}>
 						+ Tải ảnh lên
 					</UploadButton>
+					<MediaPickerButton kind='image' multiple onPick={(items) => setF((s) => ({ ...s, assets: [...s.assets, ...items.map((x) => x.url)] }))}>
+						+ Chọn từ kho
+					</MediaPickerButton>
 					<button type='button' className={btnGhost} onClick={() => { const u = window.prompt('Dán đường link ảnh:'); if (u && u.trim()) set('assets', [...f.assets, u.trim()]) }}>
 						+ Thêm bằng link
 					</button>

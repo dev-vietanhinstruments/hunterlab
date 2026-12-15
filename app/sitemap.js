@@ -1,13 +1,15 @@
 import { getProducts, getIndustries } from '@/lib/data';
 import { productPath, industryPath } from '@/lib/paths';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic'
 
+const toDate = (v) => (v ? new Date(v) : undefined)
 
 function getProductsRoutes(PRODUCTS) {
   return PRODUCTS.map((product) => ({
-    url: `https://hunterlab-vietanh.vercel.app${productPath(product)}`,
-    lastModified: new Date(),
+    url: `${SITE_URL}${productPath(product)}`,
+    lastModified: toDate(product.updatedAt),
     changeFrequency: 'yearly',
     priority: 0.8,
   }));
@@ -15,49 +17,28 @@ function getProductsRoutes(PRODUCTS) {
 
 function getIndustriesRoutes(INDUSTRIES) {
   return INDUSTRIES.map((industry) => ({
-    url: `https://hunterlab-vietanh.vercel.app${industryPath(industry)}`,
-    lastModified: new Date(),
+    url: `${SITE_URL}${industryPath(industry)}`,
+    lastModified: toDate(industry.updatedAt),
     changeFrequency: 'yearly',
     priority: 0.5,
   }));
 }
 
 const staticRoutes = [
-  {
-    url: 'https://hunterlab-vietanh.vercel.app',
-    lastModified: new Date(),
-    changeFrequency: 'yearly',
-    priority: 1,
-  },
-  {
-    url: 'https://hunterlab-vietanh.vercel.app/products',
-    lastModified: new Date(),
-    changeFrequency: 'yearly',
-    priority: 1,
-  },
-  {
-    url: 'https://hunterlab-vietanh.vercel.app/industries',
-    lastModified: new Date(),
-    changeFrequency: 'yearly',
-    priority: 1,
-  },
-  {
-    url: 'https://hunterlab-vietanh.vercel.app/about',
-    lastModified: new Date(),
-    changeFrequency: 'yearly',
-    priority: 0.6,
-  },
-  {
-    url: 'https://hunterlab-vietanh.vercel.app/contact',
-    lastModified: new Date(),
-    changeFrequency: 'yearly',
-    priority: 0.6,
-  },
+  { url: SITE_URL, changeFrequency: 'yearly', priority: 1 },
+  { url: `${SITE_URL}/products`, changeFrequency: 'yearly', priority: 1 },
+  { url: `${SITE_URL}/industries`, changeFrequency: 'yearly', priority: 1 },
+  { url: `${SITE_URL}/about`, changeFrequency: 'yearly', priority: 0.6 },
+  { url: `${SITE_URL}/contact`, changeFrequency: 'yearly', priority: 0.6 },
 ];
 
 export default async function sitemap() {
-  const [products, industries] = await Promise.all([getProducts(), getIndustries()]);
-  const dynamicRoutes = [...getProductsRoutes(products), ...getIndustriesRoutes(industries)];
-
-  return [...staticRoutes, ...dynamicRoutes];
+  try {
+    const [products, industries] = await Promise.all([getProducts(), getIndustries()]);
+    return [...staticRoutes, ...getProductsRoutes(products), ...getIndustriesRoutes(industries)];
+  } catch (e) {
+    // Nếu cơ sở dữ liệu tạm thời lỗi, vẫn trả về các trang tĩnh thay vì lỗi 500.
+    console.error('[sitemap] Không đọc được dữ liệu:', e.message)
+    return staticRoutes
+  }
 }

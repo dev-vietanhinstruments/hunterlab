@@ -122,6 +122,26 @@ export async function deleteProduct(id) {
 	})
 }
 
+export async function duplicateProduct(id) {
+	return run(async (c) => {
+		const { data, error } = await c.from('products').select('*').eq('id', int(id)).single()
+		if (error || !data) return fail('Không tìm thấy sản phẩm cần nhân bản.')
+		const newId = await nextId(c, 'products')
+		const { created_at, updated_at, ...rest } = data
+		const copy = {
+			...rest,
+			id: newId,
+			name: `${data.name} (bản sao)`,
+			published: false, // bản sao luôn là bản nháp, chưa hiện trên web
+			sort_order: (data.sort_order || 0) + 1,
+		}
+		const { error: e2 } = await c.from('products').insert(copy)
+		if (e2) return fail('Không nhân bản được: ' + e2.message)
+		refreshPublicSite()
+		return { ok: true, id: newId }
+	})
+}
+
 // ---------- danh mục ----------
 export async function saveCategory(input) {
 	return run(async (c) => {
@@ -218,6 +238,23 @@ export async function deleteMedia(name) {
 		const { error } = await c.storage.from(MEDIA_BUCKET).remove([String(name)])
 		if (error) return fail('Không xóa được: ' + error.message)
 		return { ok: true }
+	})
+}
+
+export async function listMedia() {
+	return run(async (c) => {
+		const { data, error } = await c.storage
+			.from(MEDIA_BUCKET)
+			.list('', { limit: 300, sortBy: { column: 'created_at', order: 'desc' } })
+		if (error) return fail('Chưa mở được kho ảnh: ' + error.message)
+		const files = data
+			.filter((f) => f.id)
+			.map((f) => ({
+				name: f.name,
+				size: f.metadata?.size || 0,
+				url: c.storage.from(MEDIA_BUCKET).getPublicUrl(f.name).data.publicUrl,
+			}))
+		return { ok: true, files }
 	})
 }
 
