@@ -7,6 +7,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, createToken } from '@/lib/session'
 import { db, isDbConfigured, MEDIA_BUCKET } from '@/lib/supabase'
 import { refreshPublicSite } from '@/lib/revalidate'
 import { buildSeedRows } from '@/lib/seed'
+import STATIC_MEDIA from '@/lib/static-media.json'
 
 // ---------- tiện ích ----------
 const fail = (error) => ({ ok: false, error })
@@ -385,7 +386,8 @@ export async function listMedia() {
 				size: f.metadata?.size || 0,
 				url: c.storage.from(MEDIA_BUCKET).getPublicUrl(f.name).data.publicUrl,
 			}))
-		return { ok: true, files }
+		// Ảnh có sẵn của web (nằm trong mã nguồn, chỉ để chọn lại): hiện sau ảnh đã tải lên
+		return { ok: true, files: [...files, ...STATIC_MEDIA.map((f) => ({ name: f.name, size: f.size, url: f.url, builtin: true }))] }
 	})
 }
 
