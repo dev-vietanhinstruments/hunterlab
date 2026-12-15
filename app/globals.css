@@ -33,3 +33,4 @@
 .rich-content small { font-size: 0.8125rem; }
 .rich-content a { color: #007784; text-decoration: underline; }
 .rich-content blockquote { border-left: 3px solid #cbd5e1; padding-left: 0.75rem; color: #475569; }
+.rich-content img { max-width: 100%; height: auto; border-radius: 0.375rem; }

@@ -297,8 +297,21 @@ export function StringListEditor({ items, onChange, placeholder, addLabel = 'Th�
 
 // ---------- ô nhập nội dung có xem trước ----------
 // Ô nội dung dài: dùng khung soạn thảo như Word (giữ tên cũ để các form không phải sửa)
-export function MarkdownField(props) {
-	return <RichTextField {...props} />
+export function MarkdownField({ withImages, ...props }) {
+	return (
+		<RichTextField
+			{...props}
+			imagePicker={
+				withImages
+					? (insert) => (
+							<MediaPickerButton kind='image' onPick={([f]) => insert(f.url)} className='rounded px-2 py-1 text-sm border bg-white text-slate-700 border-slate-200 hover:bg-slate-50'>
+								Chèn ảnh
+							</MediaPickerButton>
+						)
+					: undefined
+			}
+		/>
+	)
 }
 
 export const MD_HINT = 'Chọn chữ rồi bấm nút trên thanh công cụ để in đậm, đổi màu, đổi cỡ chữ. Nhấn Enter để sang đoạn mới.'

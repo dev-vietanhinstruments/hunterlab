@@ -2,9 +2,11 @@ import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getSettings, telHref } from '@/lib/settings'
+import { getPublishedPageSlugs } from '@/lib/pages'
 
 export default async function Footer() {
 	const settings = await getSettings()
+	const livePages = await getPublishedPageSlugs()
 	return (
 		<footer className='flex flex-col justify-center items-center w-full bg-primary py-12 px-8'>
 			<div className='grid grid-flow-row grid-cols-1 sm:grid-cols-12 w-full max-w-[80rem] gap-8 sm:gap-12 justify-between text-[#a5a7c1]'>
@@ -80,8 +82,8 @@ export default async function Footer() {
 						</div>
 						<div className='flex flex-col gap-4'>
 							<div className='flex flex-col gap-2'>
-								<div>Chính sách bảo mật</div>
-								<div>Điều khoản sử dụng</div>
+								{livePages.includes('privacy') ? <Link href='/privacy'>Chính sách bảo mật</Link> : <div>Chính sách bảo mật</div>}
+								{livePages.includes('terms') ? <Link href='/terms'>Điều khoản sử dụng</Link> : <div>Điều khoản sử dụng</div>}
 								<div>Đăng ký bảo hành</div>
 							</div>
 						</div>
