@@ -12,25 +12,21 @@ import Section from '@/components/Layout/Section'
 import Intro from '@/components/Layout/Intro'
 import SupportSection from '@/components/SupportSection'
 import Image from 'next/image'
+import BannerSlider from '@/components/Carousel/BannerSlider'
+import { getBanners } from '@/lib/banners'
 
 
 export const revalidate = 3600
 
 export default async function Home() {
 	const INDUSTRIES = await getIndustries()
+	const banners = await getBanners('home')
 	return (
 		<div className='flex flex-col relative'>
 			<Header />
 			<main>
 				<Intro className='block p-0 sm:p-0 lg:p-0 overflow-hidden'>
-					<Image
-						width={1400}
-						height={486}
-						src='/banners/banner.png'
-						alt='Hunterlab'
-						className='w-full h-auto rounded-md'
-						priority={true}
-					/>
+					<BannerSlider banners={banners} />
 				</Intro>
 				<Section className='mt-8 sm:mt-12'>
 					<Section.Heading>Đáp ứng các tiêu chuẩn</Section.Heading>

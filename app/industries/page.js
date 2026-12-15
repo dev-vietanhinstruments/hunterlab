@@ -1,10 +1,11 @@
 import Header from '@/components/Header/index'
 import Footer from '@/components/Footer/index'
-import { BANNERS, PRODUCTS } from '@/consts/homepage'
+import { PRODUCTS } from '@/consts/homepage'
+import { getBanners } from '@/lib/banners'
 import { getIndustries } from '@/lib/data'
 import { industryPath } from '@/lib/paths'
 import ProductCard, { IndustryCard } from '@/components/Card'
-import BannersCarousel from '@/components/Carousel'
+import BannerSlider from '@/components/Carousel/BannerSlider'
 import Intro from '@/components/Layout/Intro'
 import Section from '@/components/Layout/Section'
 import SupportSection from '@/components/SupportSection'
@@ -16,13 +17,14 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function Page() {
+	const banners = await getBanners('inner')
 	const INDUSTRIES = await getIndustries()
 	return (
 		<div className='flex flex-col relative'>
 			<Header />
 			<main>
 				<Intro className='block p-0 sm:p-0 lg:p-0 overflow-hidden'>
-					<BannersCarousel images={BANNERS} />
+					<BannerSlider banners={banners} />
 				</Intro>
 				<Section className='mt-8 sm:mt-12'>
 					<Section.Heading>Lĩnh vực</Section.Heading>

@@ -77,3 +77,9 @@ export const SUPPORTS = [
 		href: 'tel:0937998390',
 	},
 ]
+
+// Banner mặc định (dùng khi bảng banners trong Supabase còn trống hoặc lỗi)
+export const DEFAULT_BANNERS = {
+	home: [{ title: 'Hunterlab', image: '/banners/banner.png' }],
+	inner: BANNERS.map((image, i) => ({ title: `Banner ${i + 1}`, image })),
+}
