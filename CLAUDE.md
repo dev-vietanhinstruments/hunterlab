@@ -44,6 +44,8 @@ GĐ0 kiểm chứng cài đặt; GĐ1 nền chung (nhân bản, chọn ảnh t�
 ## Trạng thái
 - GĐ0 XONG: trang quản trị đã chạy trên hunterlab.vn/admin, Supabase (dự án hunterlab, vùng Singapore, gói Free) đã có 20 sản phẩm / 4 danh mục / 9 lĩnh vực. Biến môi trường đã đặt trên Vercel (chỉ Production).
 - GĐ1 (nhánh feat/phase1-foundation, chờ merge): đã sửa chế độ lỗi (đọc DB lỗi thì giữ trang cũ, không quay về consts), tác vụ giữ Supabase hoạt động (.github/workflows/keepalive.yml), tên miền sitemap/robots/metadata = hunterlab.vn (lib/site.js), lang=vi, robots chặn /admin, lastModified lấy từ updated_at, nút Nhân bản sản phẩm, ô "Chọn từ kho" (MediaPickerButton).
+- GĐ1 ĐÃ MERGE (PR #2); keepalive đã chạy thử thành công.
+- GĐ1.5 (nhánh feat/rich-editor, chờ merge): khung soạn thảo như Word (Tiptap) thay ô Markdown: đậm/nghiêng/gạch chân, danh sách, liên kết, 5 màu, cỡ chữ cố định (Tiêu đề lớn/nhỏ, thường, nhỏ). Lưu HTML trong cùng cột; nội dung cũ (Markdown/<br>) tự chuyển khi mở sửa. Web hiển thị qua RenderBlock + lớp .rich-content (globals.css). Ô nội dung dài mới dùng MarkdownField (đã là khung soạn thảo).
 - Kết nối đã có: GitHub (đẩy nhánh, tạo PR bằng `gh api`), Supabase (chạy SQL qua công cụ kết nối, không cần người dùng dán SQL). Project ID Supabase: ipthhoinvgvkxeqcxbup.
 - Người dùng KHÔNG dùng Supabase Pro. Merge do người dùng bấm.
 - Mức bố cục đã chọn: chỉ thứ tự hiển thị (có sẵn), không làm trình dựng trang kéo-thả.
