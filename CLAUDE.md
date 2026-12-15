@@ -42,6 +42,10 @@ Mọi module có: danh sách, thêm/sửa/xóa, ẩn/hiện (Đã đăng/Bản n
 GĐ0 kiểm chứng cài đặt; GĐ1 nền chung (nhân bản, chọn ảnh từ kho, sửa tên miền sitemap, lang=vi); GĐ2 cài đặt chung; GĐ3 banner; GĐ4 đối tác và tiêu chuẩn; GĐ5 trang tĩnh; GĐ6 nhập dữ liệu và sao lưu. Sau đó SEO/AEO/GEO (JSON-LD, FAQ, bài viết, llms.txt, chuyển hướng 301).
 
 ## Trạng thái
-- GĐ0: gói quản trị (Giai đoạn 1 của handoff) đã thêm vào repo qua nhánh feat/admin-phase0. Chờ người dùng merge, tạo Supabase, đặt biến môi trường Vercel, nhập dữ liệu.
-- Chưa thử với Supabase/Vercel thật: nếu lỗi khi cài, nghi ngờ đầu tiên là khóa `sb_secret_...` và Storage.
-- Việc kế tiếp: GĐ1.
+- GĐ0 XONG: trang quản trị đã chạy trên hunterlab.vn/admin, Supabase (dự án hunterlab, vùng Singapore, gói Free) đã có 20 sản phẩm / 4 danh mục / 9 lĩnh vực. Biến môi trường đã đặt trên Vercel (chỉ Production).
+- GĐ1 (nhánh feat/phase1-foundation, chờ merge): đã sửa chế độ lỗi (đọc DB lỗi thì giữ trang cũ, không quay về consts), tác vụ giữ Supabase hoạt động (.github/workflows/keepalive.yml), tên miền sitemap/robots/metadata = hunterlab.vn (lib/site.js), lang=vi, robots chặn /admin, lastModified lấy từ updated_at, nút Nhân bản sản phẩm, ô "Chọn từ kho" (MediaPickerButton).
+- Kết nối đã có: GitHub (đẩy nhánh, tạo PR bằng `gh api`), Supabase (chạy SQL qua công cụ kết nối, không cần người dùng dán SQL). Project ID Supabase: ipthhoinvgvkxeqcxbup.
+- Người dùng KHÔNG dùng Supabase Pro. Merge do người dùng bấm.
+- Mức bố cục đã chọn: chỉ thứ tự hiển thị (có sẵn), không làm trình dựng trang kéo-thả.
+- Việc kế tiếp: GĐ2 (cài đặt chung). Sau đó GĐ3 banner, GĐ4 đối tác/tiêu chuẩn, GĐ5 trang tĩnh, GĐ6 nhập dữ liệu + sao lưu, GĐ7 bài viết + danh mục bài viết, GĐ8 SEO/AEO/GEO.
+- Ghi chú: build trong môi trường kiểm tra cần phông Google giả (NEXT_FONT_GOOGLE_MOCKED_RESPONSES) vì không có mạng tới Google Fonts; không ảnh hưởng Vercel.

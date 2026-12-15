@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { adminDb } from '@/lib/admin-db'
 import { productPath } from '@/lib/paths'
 import { PageHeader, Notice, btnPrimary } from '@/components/admin/ui'
+import DuplicateButton from './DuplicateButton'
 
 export default async function ProductsPage() {
 	const c = adminDb()
@@ -45,6 +46,7 @@ export default async function ProductsPage() {
 								</td>
 								<td className='whitespace-nowrap px-4 py-2 text-right'>
 									<a href={productPath(r)} target='_blank' rel='noreferrer' className='mr-3 text-slate-500 underline'>Xem</a>
+									<DuplicateButton id={r.id} />
 									<Link href={`/admin/products/${r.id}`} className='text-primary underline'>Sửa</Link>
 								</td>
 							</tr>

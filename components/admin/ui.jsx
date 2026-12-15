@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState } from 'react'
 import { marked } from 'marked'
+import { listMedia } from '@/app/admin/actions'
 
 export const inputCls =
 	'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100'
@@ -125,6 +126,95 @@ export function UploadButton({ accept, onDone, children = 'Tải file lên', mul
 	)
 }
 
+// ---------- chọn lại file đã có trong Thư viện ảnh ----------
+const IS_IMG = /\.(jpe?g|png|webp|gif|avif|svg)$/i
+const IS_PDF = /\.pdf$/i
+
+export function MediaPickerButton({ kind = 'image', multiple = false, onPick, children = 'Chọn từ kho', className = btnGhost }) {
+	const [open, setOpen] = useState(false)
+	const [files, setFiles] = useState([])
+	const [loading, setLoading] = useState(false)
+	const [error, setError] = useState('')
+	const [chosen, setChosen] = useState([])
+
+	async function show() {
+		setOpen(true)
+		setChosen([])
+		setError('')
+		setLoading(true)
+		const r = await listMedia()
+		setLoading(false)
+		if (!r.ok) return setError(r.error)
+		setFiles(r.files.filter((f) => (kind === 'pdf' ? IS_PDF.test(f.name) : IS_IMG.test(f.name))))
+	}
+
+	function choose(f) {
+		if (!multiple) {
+			onPick([f])
+			setOpen(false)
+			return
+		}
+		setChosen((c) => (c.some((x) => x.url === f.url) ? c.filter((x) => x.url !== f.url) : [...c, f]))
+	}
+
+	function confirm() {
+		onPick(chosen)
+		setOpen(false)
+	}
+
+	return (
+		<>
+			<button type='button' className={className} onClick={show}>{children}</button>
+			{open && (
+				<div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4' onClick={() => setOpen(false)}>
+					<div className='flex max-h-[85vh] w-full max-w-3xl flex-col rounded-lg bg-white shadow-xl' onClick={(e) => e.stopPropagation()}>
+						<div className='flex items-center justify-between border-b border-slate-200 px-4 py-3'>
+							<h3 className='text-base font-semibold text-slate-900'>{kind === 'pdf' ? 'Chọn PDF từ kho' : 'Chọn ảnh từ kho'}</h3>
+							<button type='button' className={btnGhost} onClick={() => setOpen(false)}>Đóng</button>
+						</div>
+						<div className='overflow-y-auto p-4'>
+							{loading && <p className='text-sm text-slate-500'>Đang tải…</p>}
+							{error && <p className='text-sm text-red-700'>{error}</p>}
+							{!loading && !error && !files.length && (
+								<p className='text-sm text-slate-500'>Kho chưa có file phù hợp. Hãy dùng nút “Tải lên” để thêm.</p>
+							)}
+							<div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4'>
+								{files.map((f) => {
+									const on = chosen.some((x) => x.url === f.url)
+									return (
+										<button
+											type='button'
+											key={f.name}
+											onClick={() => choose(f)}
+											className={`rounded-md border p-2 text-left ${on ? 'border-primary ring-2 ring-primary/30' : 'border-slate-200 hover:border-slate-400'}`}
+										>
+											<span className='flex h-24 items-center justify-center overflow-hidden rounded bg-slate-50'>
+												{kind === 'pdf' ? (
+													<span className='text-sm text-slate-500'>PDF</span>
+												) : (
+													// eslint-disable-next-line @next/next/no-img-element
+													<img src={f.url} alt='' className='max-h-full max-w-full object-contain' />
+												)}
+											</span>
+											<span className='mt-1 block truncate text-xs text-slate-700' title={f.name}>{f.name}</span>
+										</button>
+									)
+								})}
+							</div>
+						</div>
+						{multiple && (
+							<div className='flex items-center justify-end gap-3 border-t border-slate-200 px-4 py-3'>
+								<span className='text-sm text-slate-500'>Đã chọn {chosen.length}</span>
+								<button type='button' className={btnPrimary} disabled={!chosen.length} onClick={confirm}>Thêm vào</button>
+							</div>
+						)}
+					</div>
+				</div>
+			)}
+		</>
+	)
+}
+
 const IMG_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml'
 
 export function ImageField({ label, value, onChange, required, hint }) {
@@ -154,6 +244,7 @@ export function ImageField({ label, value, onChange, required, hint }) {
 						<UploadButton accept={IMG_ACCEPT} onDone={({ url }) => onChange(url)}>
 							Tải ảnh lên
 						</UploadButton>
+						<MediaPickerButton kind='image' onPick={([f]) => onChange(f.url)} />
 						{value && (
 							<button type='button' className={btnGhost} onClick={() => onChange('')}>
 								Bỏ ảnh

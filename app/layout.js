@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -9,7 +10,7 @@ import HideOnAdmin from "@/components/HideOnAdmin";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  metadataBase: new URL("https://hunterlab-vietanh.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Thiết bị HunterLab - Phân phối bởi Việt Anh",
     template: '%s | Thiết bị HunterLab - Phân phối bởi Việt Anh',
@@ -19,7 +20,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-9VES47474P"
