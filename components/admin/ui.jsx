@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useState } from 'react'
-import { marked } from 'marked'
 import { listMedia } from '@/app/admin/actions'
+import RichTextField from './RichTextField'
 
 export const inputCls =
 	'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-slate-100'
@@ -296,34 +296,12 @@ export function StringListEditor({ items, onChange, placeholder, addLabel = 'Th�
 }
 
 // ---------- ô nhập nội dung có xem trước ----------
-export function MarkdownField({ label, value, onChange, rows = 6, hint, required }) {
-	const [preview, setPreview] = useState(false)
-	return (
-		<div className='mb-4'>
-			<div className='flex items-center justify-between mb-1'>
-				<span className='text-sm font-medium text-slate-800'>
-					{label}
-					{required && <span className='text-red-600'> *</span>}
-				</span>
-				<button type='button' className='text-xs text-primary underline' onClick={() => setPreview(!preview)}>
-					{preview ? 'Quay lại chỉnh sửa' : 'Xem trước'}
-				</button>
-			</div>
-			{preview ? (
-				<div
-					className='min-h-[6rem] rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold'
-					dangerouslySetInnerHTML={{ __html: marked(value || '') }}
-				/>
-			) : (
-				<textarea className={inputCls} rows={rows} value={value || ''} onChange={(e) => onChange(e.target.value)} />
-			)}
-			{hint && <p className='mt-1 text-xs text-slate-500'>{hint}</p>}
-		</div>
-	)
+// Ô nội dung dài: dùng khung soạn thảo như Word (giữ tên cũ để các form không phải sửa)
+export function MarkdownField(props) {
+	return <RichTextField {...props} />
 }
 
-export const MD_HINT =
-	'Mẹo: nhấn Enter 2 lần để sang đoạn mới. In đậm: **chữ cần đậm**. Danh sách: bắt đầu mỗi dòng bằng “- ”.'
+export const MD_HINT = 'Chọn chữ rồi bấm nút trên thanh công cụ để in đậm, đổi màu, đổi cỡ chữ. Nhấn Enter để sang đoạn mới.'
 
 // ---------- thanh lưu cố định ở cuối trang ----------
 export function SaveBar({ saving, message, onDelete, deleting, children }) {
