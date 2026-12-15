@@ -530,3 +530,33 @@ export async function importSampleData() {
 		}
 	})
 }
+
+// ---------- câu hỏi thường gặp ----------
+export async function saveFaq(input) {
+	return run(async (c) => {
+		const row = {
+			question: str(input.question),
+			answer: str(input.answer),
+			product_id: input.product_id === '' || input.product_id == null ? null : int(input.product_id),
+			published: input.published !== false,
+			sort_order: int(input.sort_order, 0),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.question) return fail('Vui lòng nhập câu hỏi.')
+		if (!row.answer) return fail('Vui lòng nhập câu trả lời.')
+		const id = input.id ? int(input.id) : await nextId(c, 'faqs')
+		const { error } = await c.from('faqs').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteFaq(id) {
+	return run(async (c) => {
+		const { error } = await c.from('faqs').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}

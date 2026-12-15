@@ -1,6 +1,7 @@
 import { getProducts, getIndustries } from '@/lib/data';
 import { productPath, industryPath, articlePath } from '@/lib/paths';
 import { getArticles } from '@/lib/articles';
+import { getFaqs } from '@/lib/faqs';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic'
@@ -35,14 +36,15 @@ const staticRoutes = [
 
 export default async function sitemap() {
   try {
-    const [products, industries, articles] = await Promise.all([getProducts(), getIndustries(), getArticles()]);
+    const [products, industries, articles, faqs] = await Promise.all([getProducts(), getIndustries(), getArticles(), getFaqs()]);
     const blogRoutes = articles.length
       ? [
           { url: `${SITE_URL}/blog`, changeFrequency: 'weekly', priority: 0.7 },
           ...articles.map((a) => ({ url: `${SITE_URL}${articlePath(a)}`, lastModified: toDate(a.updatedAt), changeFrequency: 'monthly', priority: 0.6 })),
         ]
       : [];
-    return [...staticRoutes, ...getProductsRoutes(products), ...getIndustriesRoutes(industries), ...blogRoutes];
+    const faqRoutes = faqs.length ? [{ url: `${SITE_URL}/faq`, changeFrequency: 'monthly', priority: 0.5 }] : []
+    return [...staticRoutes, ...faqRoutes, ...getProductsRoutes(products), ...getIndustriesRoutes(industries), ...blogRoutes];
   } catch (e) {
     // Nếu cơ sở dữ liệu tạm thời lỗi, vẫn trả về các trang tĩnh thay vì lỗi 500.
     console.error('[sitemap] Không đọc được dữ liệu:', e.message)

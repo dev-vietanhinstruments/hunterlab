@@ -18,6 +18,7 @@ const GROUPS = [
 		items: [
 			{ href: '/admin/articles', label: 'Bài viết' },
 			{ href: '/admin/article-categories', label: 'Danh mục bài viết' },
+			{ href: '/admin/faqs', label: 'Câu hỏi thường gặp' },
 		],
 	},
 	{
