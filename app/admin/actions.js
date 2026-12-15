@@ -184,6 +184,44 @@ export async function deleteCategory(id) {
 	})
 }
 
+// ---------- banner ----------
+const dateOrNull = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? str(v) : null)
+
+export async function saveBanner(input) {
+	return run(async (c) => {
+		const row = {
+			placement: input.placement === 'inner' ? 'inner' : 'home',
+			title: str(input.title),
+			image: str(input.image),
+			image_mobile: strOrNull(input.image_mobile),
+			link: strOrNull(input.link),
+			published: input.published !== false,
+			sort_order: int(input.sort_order, 0),
+			start_date: dateOrNull(input.start_date),
+			end_date: dateOrNull(input.end_date),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.image) return fail('Vui lòng chọn ảnh banner.')
+		if (row.start_date && row.end_date && row.end_date < row.start_date) {
+			return fail('Ngày kết thúc phải sau ngày bắt đầu.')
+		}
+		const id = input.id ? int(input.id) : await nextId(c, 'banners')
+		const { error } = await c.from('banners').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteBanner(id) {
+	return run(async (c) => {
+		const { error } = await c.from('banners').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
 // ---------- lĩnh vực ----------
 export async function saveIndustry(input) {
 	return run(async (c) => {

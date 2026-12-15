@@ -1,8 +1,8 @@
 import Header from '@/components/Header/index'
 import Footer from '@/components/Footer/index'
-import { BANNERS } from '@/consts/homepage'
+import { getBanners } from '@/lib/banners'
 import ProductCard, { DocCard } from '@/components/Card'
-import BannersCarousel from '@/components/Carousel'
+import BannerSlider from '@/components/Carousel/BannerSlider'
 import { getProducts, getCategories } from '@/lib/data'
 import { productPath } from '@/lib/paths'
 import Intro from '@/components/Layout/Intro'
@@ -17,6 +17,7 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function Products() {
+	const banners = await getBanners('inner')
 	const [PRODUCTS, CATEGORIES] = await Promise.all([getProducts(), getCategories()])
 
 	return (
@@ -24,7 +25,7 @@ export default async function Products() {
 			<Header />
 			<main>
 				<Intro className='block p-0 sm:p-0 lg:p-0 overflow-hidden'>
-					<BannersCarousel images={BANNERS} />
+					<BannerSlider banners={banners} />
 				</Intro>
 				{CATEGORIES.map((category, index) => {
 					const items = PRODUCTS.filter((product) => product.category === category.id)

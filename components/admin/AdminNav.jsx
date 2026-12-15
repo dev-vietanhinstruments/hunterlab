@@ -8,6 +8,7 @@ const ITEMS = [
 	{ href: '/admin/products', label: 'Sản phẩm' },
 	{ href: '/admin/categories', label: 'Danh mục' },
 	{ href: '/admin/industries', label: 'Lĩnh vực' },
+	{ href: '/admin/banners', label: 'Banner' },
 	{ href: '/admin/media', label: 'Thư viện ảnh' },
 	{ href: '/admin/settings', label: 'Cài đặt chung' },
 ]
