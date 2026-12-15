@@ -1,0 +1,26 @@
+name: Sao lưu dữ liệu hằng tuần
+
+on:
+  schedule:
+    - cron: '23 20 * * 0' # 03:23 sáng thứ Hai (giờ Việt Nam)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xuất dữ liệu
+        env:
+          SUPABASE_URL: https://ipthhoinvgvkxeqcxbup.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/backup.mjs
+      - name: Lưu bản sao lưu (riêng tư, giữ 90 ngày)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hunterlab-backup-${{ github.run_id }}
+          path: backup-out
+          retention-days: 90

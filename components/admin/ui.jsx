@@ -196,7 +196,7 @@ export function MediaPickerButton({ kind = 'image', multiple = false, onPick, ch
 													<img src={f.url} alt='' className='max-h-full max-w-full object-contain' />
 												)}
 											</span>
-											<span className='mt-1 block truncate text-xs text-slate-700' title={f.name}>{f.name}</span>
+											<span className='mt-1 block truncate text-xs text-slate-700' title={f.name}>{f.builtin ? `Có sẵn · ${f.name}` : f.name}</span>
 										</button>
 									)
 								})}
