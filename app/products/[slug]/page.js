@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { DocCard } from '@/components/Card'
 import SupportSection from '@/components/SupportSection'
 import RenderMarkdownBlock from '@/components/RenderBlock'
+import { getSettings, telHref } from '@/lib/settings'
 
 export const revalidate = 3600
 
@@ -41,6 +42,7 @@ export default async function Page({ params }) {
 	if (!product) notFound()
 	const CATEGORIES = await getCategories()
 	const INDUSTRIES = await getIndustries()
+	const settings = await getSettings()
 	const category = CATEGORIES.find(
 		(category) => product.category === category.id
 	) || { tag: '', name: 'Sản phẩm' }
@@ -111,9 +113,9 @@ export default async function Page({ params }) {
 								</Button>
 							) : (
 								<Button
-									href='tel:0937998390'
+									href={telHref(settings.hotline)}
 									className='w-full text-center'>
-									Liên hệ ngay: 0937998390
+									Liên hệ ngay: {settings.hotline}
 								</Button>
 							)}
 						</div>
