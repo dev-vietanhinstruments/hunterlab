@@ -8,17 +8,21 @@ export function StandardCard({ name, image, desc, ...props }) {
 		<div
 			className={`flex flex-col col-span-1 h-full gap-4`}
 			{...props}>
-			<div>
-				<Image
-					width={0}
-					height={0}
-					src={image}
-					alt={`${name}`}
-					className='object-contain w-full h-[120px] sm:h-[160px] lg:h-[180px]'
-					sizes='100vw, 100vw'
-					priority={true}
-				/>
-			</div>
+			{image ? (
+				<div>
+					<Image
+						width={0}
+						height={0}
+						src={image}
+						alt={`${name}`}
+						className='object-contain w-full h-[120px] sm:h-[160px] lg:h-[180px]'
+						sizes='100vw, 100vw'
+						priority={true}
+					/>
+				</div>
+			) : (
+				<h3 className='text-2xl font-semibold text-primary text-center py-8'>{name}</h3>
+			)}
 			<div className='text-base text-justify'>{desc}</div>
 		</div>
 	)

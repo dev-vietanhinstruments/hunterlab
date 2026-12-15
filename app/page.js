@@ -1,6 +1,7 @@
 import Header from './../components/Header/index'
 import Footer from './../components/Footer/index'
-import { PARTNERS, STANDARDS, PRODUCTS } from '@/consts/homepage'
+import { PRODUCTS } from '@/consts/homepage'
+import { getPartners, getStandards } from '@/lib/partners'
 import ProductCard, {
 	IndustryCard,
 	StandardCard,
@@ -21,6 +22,7 @@ export const revalidate = 3600
 export default async function Home() {
 	const INDUSTRIES = await getIndustries()
 	const banners = await getBanners('home')
+	const [PARTNERS, STANDARDS] = await Promise.all([getPartners(), getStandards()])
 	return (
 		<div className='flex flex-col relative'>
 			<Header />
@@ -35,8 +37,8 @@ export default async function Home() {
 							<StandardCard
 								key={index}
 								name={standard.name}
-								image={standard.image}
-								desc={standard.desc}
+								image={standard.logo}
+								desc={standard.description}
 							/>
 						))}
 					</div>
@@ -78,7 +80,7 @@ export default async function Home() {
 				</Section>
 				<Section className='mb-16 sm:mb-20'>
 					<Section.Heading>Đối tác của HunterLab</Section.Heading>
-					<PartnersCarousel images={PARTNERS} />
+					{PARTNERS.length > 0 && <PartnersCarousel partners={PARTNERS} />}
 				</Section>
 				<SupportSection />
 			</main>

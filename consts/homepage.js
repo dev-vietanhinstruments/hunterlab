@@ -83,3 +83,6 @@ export const DEFAULT_BANNERS = {
 	home: [{ title: 'Hunterlab', image: '/banners/banner.png' }],
 	inner: BANNERS.map((image, i) => ({ title: `Banner ${i + 1}`, image })),
 }
+
+// Tên đối tác dự phòng (theo thứ tự PARTNERS)
+export const PARTNER_NAMES = ['3M','Bristol Myers Squibb','DuPont','Frito-Lay','Johnson & Johnson','Kraft Heinz','Mars Wrigley','Mondelez','Pfizer','Tesla']

@@ -222,6 +222,65 @@ export async function deleteBanner(id) {
 	})
 }
 
+// ---------- đối tác ----------
+export async function savePartner(input) {
+	return run(async (c) => {
+		const row = {
+			name: str(input.name),
+			logo: str(input.logo),
+			link: strOrNull(url(input.link)),
+			published: input.published !== false,
+			sort_order: int(input.sort_order, 0),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.name) return fail('Vui lòng nhập tên đối tác.')
+		if (!row.logo) return fail('Vui lòng chọn logo đối tác.')
+		const id = input.id ? int(input.id) : await nextId(c, 'partners')
+		const { error } = await c.from('partners').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deletePartner(id) {
+	return run(async (c) => {
+		const { error } = await c.from('partners').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
+// ---------- tiêu chuẩn ----------
+export async function saveStandard(input) {
+	return run(async (c) => {
+		const row = {
+			name: str(input.name),
+			description: str(input.description),
+			logo: strOrNull(input.logo),
+			published: input.published !== false,
+			sort_order: int(input.sort_order, 0),
+			updated_at: new Date().toISOString(),
+		}
+		if (!row.name) return fail('Vui lòng nhập tên tiêu chuẩn.')
+		const id = input.id ? int(input.id) : await nextId(c, 'standards')
+		const { error } = await c.from('standards').upsert({ id, ...row })
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true, id }
+	})
+}
+
+export async function deleteStandard(id) {
+	return run(async (c) => {
+		const { error } = await c.from('standards').delete().eq('id', int(id))
+		if (error) return fail('Không xóa được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
 // ---------- lĩnh vực ----------
 export async function saveIndustry(input) {
 	return run(async (c) => {
