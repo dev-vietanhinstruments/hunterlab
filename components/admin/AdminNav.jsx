@@ -11,6 +11,7 @@ const ITEMS = [
 	{ href: '/admin/banners', label: 'Banner' },
 	{ href: '/admin/partners', label: 'Đối tác' },
 	{ href: '/admin/standards', label: 'Tiêu chuẩn' },
+	{ href: '/admin/pages', label: 'Trang tĩnh' },
 	{ href: '/admin/media', label: 'Thư viện ảnh' },
 	{ href: '/admin/settings', label: 'Cài đặt chung' },
 ]

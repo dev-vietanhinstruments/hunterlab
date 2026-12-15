@@ -287,6 +287,11 @@
   resolved "https://registry.yarnpkg.com/@tiptap/extension-horizontal-rule/-/extension-horizontal-rule-2.27.3.tgz#37db235ea6f95a6ebcaf5b53424f4349eae4c8c4"
   integrity sha512-G9ENe55ykj1dt5FCNAySQUh17ev5wvvGreSt3vvaCOHBPWaEdMARTGISn30X2fSPUVntTeYSB+oPP3XClunLEw==
 
+"@tiptap/extension-image@^2.10.0":
+  version "2.27.3"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-image/-/extension-image-2.27.3.tgz#c7ef556d68a4dec85e46dfe4ff17cb9d093ded67"
+  integrity sha512-YCOxC+UOFisHVpowPc3UmUtJDV9tjKJLeHKef3DZ6h1ixOnp2LStuhy2ohcSjISg1mZlYrx+/GoYottjwj7pww==
+
 "@tiptap/extension-italic@^2.27.3":
   version "2.27.3"
   resolved "https://registry.yarnpkg.com/@tiptap/extension-italic/-/extension-italic-2.27.3.tgz#9b11811550660fe57fe0ae4708dc02cc8cc64484"

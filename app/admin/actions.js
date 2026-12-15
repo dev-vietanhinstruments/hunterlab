@@ -281,6 +281,40 @@ export async function deleteStandard(id) {
 	})
 }
 
+// ---------- trang tĩnh ----------
+const PAGE_SLUGS = ['about', 'privacy', 'terms', 'support']
+
+export async function savePage(input) {
+	return run(async (c) => {
+		const slug = str(input.slug)
+		if (!PAGE_SLUGS.includes(slug)) return fail('Trang không hợp lệ.')
+		const row = {
+			slug,
+			title: str(input.title),
+			published: input.published !== false,
+			seo_title: strOrNull(input.seo_title),
+			seo_description: strOrNull(input.seo_description),
+			updated_at: new Date().toISOString(),
+		}
+		if (slug === 'support') {
+			const items = list(input.items)
+				.map((x) => ({ name: str(x?.name), icon: str(x?.icon), desc: str(x?.desc) }))
+				.filter((x) => x.name)
+			if (!items.length) return fail('Cần ít nhất một thẻ dịch vụ.')
+			row.extra = { items }
+			row.content = ''
+			row.title = row.title || 'Khối dịch vụ hỗ trợ'
+		} else {
+			if (!row.title) return fail('Vui lòng nhập tiêu đề trang.')
+			row.content = typeof input.content === 'string' ? input.content : ''
+		}
+		const { error } = await c.from('pages').upsert(row)
+		if (error) return fail('Không lưu được: ' + error.message)
+		refreshPublicSite()
+		return { ok: true }
+	})
+}
+
 // ---------- lĩnh vực ----------
 export async function saveIndustry(input) {
 	return run(async (c) => {

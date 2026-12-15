@@ -7,6 +7,7 @@ import Underline from '@tiptap/extension-underline'
 import Link from '@tiptap/extension-link'
 import TextStyle from '@tiptap/extension-text-style'
 import Color from '@tiptap/extension-color'
+import Image from '@tiptap/extension-image'
 import { Mark } from '@tiptap/core'
 
 // Cỡ "Chữ nhỏ" -> thẻ <small>
@@ -38,7 +39,7 @@ export function toEditorHtml(value) {
 const btn = (on) =>
 	`rounded px-2 py-1 text-sm border ${on ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}`
 
-export default function RichTextField({ label, value, onChange, required, hint }) {
+export default function RichTextField({ label, value, onChange, required, hint, imagePicker }) {
 	const editor = useEditor({
 		immediatelyRender: false,
 		extensions: [
@@ -48,6 +49,7 @@ export default function RichTextField({ label, value, onChange, required, hint }
 			TextStyle,
 			Color,
 			Small,
+			Image,
 		],
 		content: toEditorHtml(value),
 		editorProps: {
@@ -102,6 +104,7 @@ export default function RichTextField({ label, value, onChange, required, hint }
 					<button type='button' className={btn(editor.isActive('bulletList'))} onClick={() => editor.chain().focus().toggleBulletList().run()} title='Danh sách chấm'>• Danh sách</button>
 					<button type='button' className={btn(editor.isActive('orderedList'))} onClick={() => editor.chain().focus().toggleOrderedList().run()} title='Danh sách số'>1. Danh sách</button>
 					<button type='button' className={btn(editor.isActive('link'))} onClick={setLink} title='Chèn liên kết'>Liên kết</button>
+					{imagePicker && imagePicker((url) => editor.chain().focus().setImage({ src: url }).run())}
 					<span className='ml-2 text-xs text-slate-500'>Màu chữ:</span>
 					{COLORS.map(([c, name]) => (
 						<button

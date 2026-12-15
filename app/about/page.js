@@ -6,13 +6,24 @@ import Image from 'next/image'
 import { PRODUCTS } from '@/consts/homepage'
 import ProductCard from '@/components/Card'
 import SupportSection from '@/components/SupportSection'
+import RenderMarkdownBlock from '@/components/RenderBlock'
+import { getPage } from '@/lib/pages'
 
 
-export const metadata = {
-	title: "Về chúng tôi",
-};
+export const revalidate = 3600
 
-export default function Page() {
+export async function generateMetadata() {
+	const page = await getPage('about')
+	return {
+		title: page?.seo_title || 'Về chúng tôi',
+		...(page?.seo_description ? { description: page.seo_description } : {}),
+	}
+}
+
+export default async function Page() {
+	const page = await getPage('about')
+	// Có nội dung tùy chỉnh (đã đăng) → thay phần giữa trang; để trống → giữ bố cục gốc
+	const custom = page && page.published && page.content.trim() ? page.content : ''
 	return (
 		<div className='flex flex-col relative'>
 			<Header />
@@ -31,6 +42,12 @@ export default function Page() {
 						</h1>
 					</div>
 				</Intro>
+				{custom ? (
+					<Section className='mt-8 sm:mt-12'>
+						<RenderMarkdownBlock content={custom} className='text-base lg:text-lg' />
+					</Section>
+				) : (
+					<>
 				<Section className='mt-8 sm:mt-12'>
 					<Section.Heading>Thành tựu</Section.Heading>
 					<Section.Subtext>
@@ -135,6 +152,8 @@ export default function Page() {
 						</div>
 					</div>
 				</Section>
+					</>
+				)}
 				<Section>
 					<Section.Heading>Thiết bị và giải pháp</Section.Heading>
 					<Section.Subtext>

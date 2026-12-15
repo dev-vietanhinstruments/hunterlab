@@ -1,12 +1,14 @@
-import { SUPPORTS } from '@/consts/homepage'
 import { SupportCard } from '@/components/Card'
 import Section from '@/components/Layout/Section'
+import { getSupportItems } from '@/lib/pages'
 
-export default function SupportSection() {
+export default async function SupportSection() {
+	const items = await getSupportItems()
+	if (!items.length) return null
 	return (
 		<Section className='bg-white'>
 			<div className='grid gap-8 lg:gap-12 grid-cols-1 lg:grid-cols-3 w-full'>
-				{SUPPORTS.map((support, index) => (
+				{items.map((support, index) => (
 					<SupportCard
 						key={index}
 						name={support.name}
